@@ -79,8 +79,12 @@
     utterance.rate = 0.9;
     utterance.pitch = 1;
     const voices = synth.getVoices?.() || [];
-    const british = voices.find(voice => /^en[-_]GB$/i.test(voice.lang));
-    if (british) utterance.voice = british;
+    const danielVoice = voices.find(voice => voice.voiceURI === 'com.apple.voice.compact.en-GB.Daniel');
+    if (!danielVoice) {
+      if (button) button.title = 'Daniel voice unavailable on this device';
+      return;
+    }
+    utterance.voice = danielVoice;
     if (button) button.classList.add('iv-speaking');
     const cleanup = () => button?.classList.remove('iv-speaking');
     utterance.onend = cleanup;
