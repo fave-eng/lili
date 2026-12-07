@@ -19,10 +19,10 @@
     synth.addEventListener?.('voiceschanged', refreshVoices);
   }
 
-  function showAudioError() {
+  function showAudioError(message) {
     const toast = document.getElementById('app-toast');
     if (toast) {
-      toast.textContent = 'Pronunciation is unavailable on this device. Check sound and browser settings.';
+      toast.textContent = message || 'Pronunciation is unavailable on this device. Check sound and browser settings.';
       toast.classList.add('show');
       window.setTimeout(() => toast.classList.remove('show'), 3500);
     }
@@ -50,9 +50,7 @@
 
   function britishVoice() {
     if (!browserVoices.length) refreshVoices();
-    return browserVoices.find(v => /^en[-_]GB$/i.test(v.lang)) ||
-      browserVoices.find(v => /^en[-_]GB/i.test(v.lang)) ||
-      browserVoices.find(v => /^en[-_]/i.test(v.lang)) || null;
+    return browserVoices.find(v => v.voiceURI === 'com.apple.voice.compact.en-GB.Daniel') || null;
   }
 
   function speak(text, button = null) {
@@ -67,7 +65,8 @@
     utterance.pitch = 1;
     utterance.volume = 1;
     const voice = britishVoice();
-    if (voice) utterance.voice = voice;
+    if (!voice) { showAudioError('Daniel (British English) is unavailable on this device.'); return false; }
+    utterance.voice = voice;
 
     activeUtterance = utterance; // prevent premature collection in WebKit/Safari
     activeButton = button;
